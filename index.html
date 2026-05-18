@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Institut Al-Imân — Trimestre 1</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- ======================================================
+     index.html — Institut Al-Imân
+     NE PAS MODIFIER CE FICHIER.
+     Toutes les modifications de contenu se font dans contenu.js
+     ====================================================== -->
+
+<style>
+
+:root{
+  --ink:#17100a;--parchment:#faf7f1;--sand:#e8dfd0;
+  --gold:#a87228;--gold-soft:#c9923e;--gold-pale:#f5e8cc;
+  --teal:#26594f;--teal-soft:#3a8071;--teal-pale:#cde8e3;
+  --rose:#a84038;--rose-pale:#f5ddd9;--muted:#7a6a52;--white:#fff;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--parchment);color:var(--ink);font-family:'Outfit',sans-serif;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+button{font-family:'Outfit',sans-serif;}
+
+/* TOPBAR */
+#topbar{background:var(--ink);padding:.9rem 1.4rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;}
+.brand-ar{font-size:1.35rem;color:var(--gold-soft);direction:rtl;}
+.brand-fr{font-family:'Cormorant Garamond',serif;font-size:.95rem;color:rgba(255,255,255,.55);margin-left:.7rem;}
+#admin-btn{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.7);padding:.35rem .9rem;border-radius:2rem;font-size:.73rem;cursor:pointer;transition:all .2s;}
+#admin-btn.on{background:var(--gold);color:#fff;border-color:var(--gold);}
+
+/* ADMIN BAR */
+#admin-bar{display:none;background:#fff8e8;border-bottom:2px solid var(--gold-pale);padding:.6rem 1.4rem;align-items:center;gap:.8rem;flex-wrap:wrap;}
+#admin-bar.show{display:flex;}
+.admin-note{font-size:.78rem;color:var(--gold);font-weight:500;}
+.abtn{border:none;padding:.3rem .85rem;border-radius:2rem;font-size:.72rem;cursor:pointer;font-weight:500;}
+.abtn.unlock{background:var(--gold);color:#fff;}
+.abtn.relock{background:var(--sand);color:var(--muted);}
+
+/* PAGES */
+.page{display:none;}
+.page.show{display:block;}
+
+/* ===== DASHBOARD ===== */
+#dash-hero{background:linear-gradient(135deg,var(--ink),#251508);padding:2.2rem 1.4rem 1.8rem;text-align:center;position:relative;overflow:hidden;}
+#dash-hero::before{content:'القرآن';position:absolute;right:-15px;top:-15px;font-size:8rem;color:rgba(168,114,40,.07);direction:rtl;line-height:1;pointer-events:none;}
+.hero-badge{display:inline-block;background:rgba(168,114,40,.18);border:1px solid rgba(168,114,40,.35);color:var(--gold-soft);font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;padding:.28rem .9rem;border-radius:2rem;margin-bottom:.9rem;}
+#dash-hero h1{font-family:'Cormorant Garamond',serif;font-size:1.9rem;color:#fff;line-height:1.2;margin-bottom:.35rem;}
+#dash-hero p{color:rgba(255,255,255,.5);font-size:.85rem;}
+
+.prog-wrap{max-width:660px;margin:0 auto;padding:1.1rem 1.4rem .5rem;}
+.prog-row{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem;}
+#dash-pct{color:var(--gold);font-weight:600;}
+.prog-bg{background:var(--sand);border-radius:1rem;height:7px;overflow:hidden;}
+#prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-soft));border-radius:1rem;transition:width .7s;}
+
+/* Zoom block */
+.zoom-block{background:var(--white);border:1.5px solid var(--sand);border-radius:.95rem;padding:1rem 1.2rem;margin-bottom:.9rem;display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;}
+.zoom-block.has-link{border-color:var(--teal-soft);background:#f4fbf9;}
+.zoom-icon{font-size:1.5rem;flex-shrink:0;}
+.zoom-body{flex:1;min-width:160px;}
+.zoom-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem;}
+.zoom-link-display{font-size:.85rem;font-weight:500;color:var(--teal);word-break:break-all;cursor:pointer;}
+.zoom-link-display:hover{text-decoration:underline;}
+.zoom-no-link{font-size:.82rem;color:var(--muted);font-style:italic;}
+.zoom-join-btn{display:inline-flex;align-items:center;gap:.4rem;background:var(--teal);color:#fff;border:none;padding:.45rem 1.1rem;border-radius:2rem;font-size:.78rem;font-weight:500;cursor:pointer;text-decoration:none;transition:background .2s;white-space:nowrap;}
+.zoom-join-btn:hover{background:var(--teal-soft);}
+/* Admin zoom edit */
+.zoom-edit-row{display:none;width:100%;margin-top:.6rem;gap:.5rem;align-items:center;}
+body.admin .zoom-edit-row{display:flex;}
+.zoom-input{flex:1;padding:.4rem .7rem;border:1.5px solid var(--sand);border-radius:.5rem;font-size:.82rem;font-family:'Outfit',sans-serif;color:var(--ink);background:var(--parchment);outline:none;}
+.zoom-input:focus{border-color:var(--gold);}
+.zoom-save-btn{background:var(--gold);color:#fff;border:none;padding:.4rem .85rem;border-radius:.5rem;font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap;}
+.zoom-save-btn:hover{background:var(--gold-soft);}
+
+.month-wrap{max-width:660px;margin:0 auto;padding:0 1.4rem 2rem;}
+.month-hd{display:flex;align-items:center;gap:.6rem;font-family:'Cormorant Garamond',serif;font-size:1.15rem;font-weight:600;color:var(--ink);margin-bottom:.85rem;padding-top:.3rem;}
+.month-dot{width:9px;height:9px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+
+.scard{background:var(--white);border:1.5px solid var(--sand);border-radius:.95rem;padding:.95rem 1.1rem;margin-bottom:.7rem;display:flex;align-items:flex-start;gap:.9rem;position:relative;overflow:hidden;transition:all .22s;}
+.scard.unlocked{cursor:pointer;}
+.scard.unlocked:hover{border-color:var(--gold-soft);box-shadow:0 5px 18px rgba(168,114,40,.12);transform:translateY(-1px);}
+.scard.locked{opacity:.6;}
+.scard.done{border-color:var(--teal-soft);background:#f4fbf9;}
+.scard.celebration::after{content:'';position:absolute;top:0;right:0;width:4px;height:100%;background:var(--gold);}
+.snum{width:34px;height:34px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:600;color:var(--muted);flex-shrink:0;}
+.scard.unlocked .snum{background:var(--gold-pale);color:var(--gold);}
+.scard.done .snum{background:var(--teal-pale);color:var(--teal);}
+.sbody{flex:1;min-width:0;}
+.stitle{font-weight:600;font-size:.9rem;margin-bottom:.2rem;}
+.ssub{font-size:.76rem;color:var(--muted);line-height:1.4;}
+.smeta{display:flex;gap:.5rem;margin-top:.45rem;flex-wrap:wrap;}
+.chip{font-size:.67rem;padding:.18rem .55rem;border-radius:1rem;background:var(--sand);color:var(--muted);}
+.chip.g{background:var(--gold-pale);color:var(--gold);}
+.chip.t{background:var(--teal-pale);color:var(--teal);}
+/* remove compl badge */
+.compl-badge-earned{display:none;}
+
+/* unlock btn in admin mode */
+.unlock-overlay{display:none;position:absolute;top:.7rem;right:.7rem;}
+body.admin .scard.locked .unlock-overlay{display:block;}
+body.admin .scard.locked{opacity:1;}
+.ubtn{background:var(--gold);color:#fff;border:none;padding:.28rem .75rem;border-radius:2rem;font-size:.68rem;font-weight:600;cursor:pointer;}
+
+/* ===== SESSION PAGE ===== */
+#sess-page{max-width:680px;margin:0 auto;padding:1.2rem 1.4rem 3rem;}
+.back{display:inline-flex;align-items:center;gap:.35rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.83rem;margin-bottom:1rem;padding:0;transition:color .2s;}
+.back:hover{color:var(--gold);}
+
+.sv-hdr{background:var(--ink);border-radius:1.1rem;padding:1.6rem 1.4rem;margin-bottom:1rem;position:relative;overflow:hidden;}
+.sv-hdr::before{content:attr(data-ar);position:absolute;right:-5px;top:-10px;font-size:6rem;color:rgba(168,114,40,.08);direction:rtl;line-height:1;pointer-events:none;}
+.sv-week{font-size:.67rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:.45rem;}
+.sv-title{font-family:'Cormorant Garamond',serif;font-size:1.55rem;color:#fff;line-height:1.2;margin-bottom:.4rem;}
+.sv-desc{font-size:.8rem;color:rgba(255,255,255,.52);line-height:1.6;}
+.sv-chips{display:flex;gap:.45rem;margin-top:.9rem;flex-wrap:wrap;}
+.sv-chip{font-size:.68rem;padding:.22rem .65rem;border-radius:2rem;background:rgba(255,255,255,.09);color:rgba(255,255,255,.6);}
+.sv-chip.g{background:rgba(168,114,40,.25);color:var(--gold-soft);}
+
+.hadith{background:var(--ink);border-radius:.9rem;padding:1.1rem 1.3rem;margin-bottom:.9rem;}
+.had-ar{font-size:1.2rem;direction:rtl;color:var(--gold-soft);margin-bottom:.35rem;text-align:right;line-height:1.5;}
+.had-fr{font-size:.78rem;color:rgba(255,255,255,.52);font-style:italic;line-height:1.5;}
+.had-src{font-size:.66rem;color:rgba(255,255,255,.28);margin-top:.25rem;}
+
+.celeb-banner{background:linear-gradient(90deg,rgba(168,114,40,.1),rgba(38,89,79,.09));border:1px solid var(--gold-pale);border-radius:.75rem;padding:.8rem 1rem;display:flex;align-items:center;gap:.6rem;font-size:.8rem;color:var(--muted);font-style:italic;margin-bottom:.9rem;}
+
+/* TABS */
+.tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem;}
+.tab{padding:.4rem .95rem;border:1.5px solid var(--sand);border-radius:2rem;background:var(--white);cursor:pointer;font-size:.76rem;color:var(--muted);transition:all .18s;}
+.tab.on{background:var(--ink);color:var(--gold-soft);border-color:var(--ink);}
+.tab:hover:not(.on){border-color:var(--gold-soft);color:var(--gold);}
+.tab-pane{display:none;}
+.tab-pane.on{display:block;}
+
+/* CONTENT BLOCKS */
+.cblock{background:var(--white);border:1px solid var(--sand);border-radius:.95rem;padding:1.2rem;margin-bottom:.9rem;}
+.cblock-title{display:flex;align-items:center;gap:.55rem;font-weight:600;font-size:.88rem;margin-bottom:.85rem;color:var(--ink);}
+
+/* LETTERS GRID */
+.ltrs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem;}
+.ltr-card{border:1.5px solid var(--sand);border-radius:.85rem;padding:1.1rem .75rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--white);}
+.ltr-card:hover{border-color:var(--gold-soft);transform:translateY(-2px);}
+.ltr-card.open{border-color:var(--gold);background:var(--gold-pale);}
+.ltr-ar{font-size:2.8rem;direction:rtl;display:block;line-height:1.15;margin-bottom:.25rem;}
+.ltr-name{font-weight:600;font-size:.85rem;}
+.ltr-tr{font-size:.71rem;color:var(--gold);font-style:italic;margin:.12rem 0;}
+.ltr-tip{display:none;margin-top:.65rem;font-size:.73rem;color:var(--muted);line-height:1.5;background:var(--parchment);border-radius:.5rem;padding:.5rem .6rem;text-align:left;}
+.ltr-card.open .ltr-tip{display:block;}
+.play-btn{display:inline-flex;align-items:center;gap:.3rem;margin-top:.55rem;padding:.28rem .65rem;background:var(--ink);color:var(--gold-soft);border:none;border-radius:2rem;font-size:.68rem;cursor:pointer;transition:background .2s;}
+.play-btn:hover{background:#333;}
+
+/* MODULES LIST */
+.mod-list{display:flex;flex-direction:column;gap:.55rem;}
+.mod-item{display:flex;align-items:flex-start;gap:.65rem;background:var(--parchment);border-radius:.65rem;padding:.65rem .85rem;}
+.mod-ico{font-size:1rem;flex-shrink:0;margin-top:.05rem;}
+.mod-title{font-size:.83rem;font-weight:500;}
+.mod-sub{font-size:.71rem;color:var(--muted);margin-top:.08rem;}
+
+/* FLASHCARDS */
+.fc-area{user-select:none;}
+.fc-wrap{perspective:1000px;height:175px;cursor:pointer;margin-bottom:.75rem;}
+.fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s;}
+.fc-inner.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:.95rem;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;text-align:center;}
+.fc-front{background:var(--ink);border:1.5px solid rgba(168,114,40,.2);}
+.fc-back{background:var(--teal);transform:rotateY(180deg);}
+.fc-ar{font-size:4rem;color:var(--gold-soft);direction:rtl;line-height:1;}
+.fc-hint{font-size:.7rem;color:rgba(255,255,255,.32);margin-top:.45rem;}
+.fc-name{font-family:'Cormorant Garamond',serif;font-size:1.45rem;color:#fff;font-weight:700;}
+.fc-info{font-size:.78rem;color:rgba(255,255,255,.72);margin-top:.3rem;line-height:1.4;}
+.fc-nav{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-bottom:.5rem;}
+.fc-nbtn{width:30px;height:30px;border-radius:50%;background:var(--sand);border:none;cursor:pointer;font-size:.8rem;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:all .18s;}
+.fc-nbtn:hover{background:var(--gold-pale);color:var(--gold);}
+.fc-ct{font-size:.78rem;color:var(--muted);}
+.fc-done-msg{display:none;text-align:center;padding:.8rem;background:var(--teal-pale);border-radius:.7rem;font-size:.82rem;color:var(--teal);font-weight:500;margin-top:.5rem;border:1px solid rgba(38,89,79,.2);}
+.fc-done-msg.show{display:block;}
+
+/* TRACE */
+.trace-sel{display:flex;gap:.55rem;justify-content:center;margin-bottom:.75rem;flex-wrap:wrap;}
+.tsel{width:45px;height:45px;border:1.5px solid var(--sand);border-radius:.65rem;background:var(--white);font-size:1.5rem;direction:rtl;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.tsel:hover{border-color:var(--gold);}
+.tsel.on{border-color:var(--gold);background:var(--gold-pale);}
+.canvas-wrap{position:relative;width:100%;height:185px;border:1.5px dashed var(--sand);border-radius:.85rem;background:#fffdf8;overflow:hidden;margin-bottom:.75rem;touch-action:none;}
+#ghost{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:7rem;direction:rtl;color:rgba(168,114,40,.11);pointer-events:none;user-select:none;line-height:1;}
+#trace-cv{display:block;width:100%;height:100%;cursor:crosshair;}
+.trace-btns{display:flex;gap:.6rem;justify-content:center;}
+.tbtn{border:none;padding:.5rem 1.1rem;border-radius:2rem;font-size:.78rem;cursor:pointer;font-weight:500;transition:all .2s;}
+.tbtn.clear{background:var(--sand);color:var(--muted);}
+.tbtn.bravo{background:var(--gold);color:#fff;}
+.tbtn.bravo:hover{background:var(--gold-soft);}
+#trace-ok{display:none;margin-top:.7rem;padding:.55rem .9rem;border-radius:.65rem;background:var(--teal-pale);color:var(--teal);font-size:.8rem;font-weight:500;border:1px solid rgba(38,89,79,.18);text-align:center;}
+
+/* QUIZ */
+.qcard{background:var(--parchment);border-radius:.8rem;padding:.95rem;margin-bottom:.75rem;}
+.qnum{font-size:.68rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.35rem;}
+.qtxt{font-size:.9rem;font-weight:500;margin-bottom:.3rem;line-height:1.4;}
+.q-ar{font-size:3.2rem;direction:rtl;text-align:center;margin:.45rem 0;color:var(--ink);}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;margin-top:.65rem;}
+.qopt{padding:.65rem .5rem;border:1.5px solid var(--sand);border-radius:.65rem;background:var(--white);cursor:pointer;font-size:.83rem;color:var(--ink);transition:all .17s;font-weight:500;text-align:center;}
+.qopt:hover:not(:disabled){border-color:var(--gold-soft);background:var(--gold-pale);}
+.qopt.correct{border-color:var(--teal);background:var(--teal-pale);color:var(--teal);}
+.qopt.wrong{border-color:var(--rose);background:var(--rose-pale);color:var(--rose);}
+.qfb{display:none;margin-top:.55rem;padding:.55rem .8rem;border-radius:.6rem;font-size:.8rem;font-weight:500;}
+.qfb.ok{display:block;background:var(--teal-pale);color:var(--teal);}
+.qfb.ko{display:block;background:var(--rose-pale);color:var(--rose);}
+#quiz-next{display:none;text-align:center;margin-top:.5rem;}
+
+/* COMPLETION */
+.compl-wrap{background:linear-gradient(135deg,var(--ink),#1a2e28);border-radius:1.1rem;padding:2rem 1.4rem;text-align:center;margin-top:.5rem;}
+.compl-wrap h3{font-family:'Cormorant Garamond',serif;font-size:1.55rem;color:var(--gold-soft);margin-bottom:.45rem;}
+.compl-score{font-size:2.6rem;font-weight:700;color:var(--gold-soft);margin:.7rem 0 .2rem;}
+.compl-lbl{font-size:.75rem;color:rgba(255,255,255,.38);}
+.compl-p{font-size:.82rem;color:rgba(255,255,255,.58);line-height:1.6;margin:.7rem 0;}
+.mastered{display:flex;gap:.55rem;justify-content:center;flex-wrap:wrap;margin:.9rem 0;}
+.m-chip{width:45px;height:45px;background:rgba(168,114,40,.17);border:1px solid rgba(168,114,40,.28);border-radius:.65rem;font-size:1.45rem;direction:rtl;display:flex;align-items:center;justify-content:center;}
+.badge-earned{background:rgba(168,114,40,.18);border:1px solid rgba(168,114,40,.3);border-radius:.75rem;padding:.7rem 1rem;margin:.8rem 0;font-size:.83rem;color:var(--gold-soft);}
+.next-info{background:rgba(255,255,255,.07);border-radius:.75rem;padding:.75rem 1rem;margin-top:.8rem;font-size:.78rem;color:rgba(255,255,255,.48);}
+
+/* BUTTONS */
+.btn{display:inline-block;padding:.6rem 1.6rem;border-radius:3rem;border:none;cursor:pointer;font-size:.86rem;font-weight:500;transition:all .2s;font-family:'Outfit',sans-serif;}
+.btn-gold{background:var(--gold);color:#fff;}
+.btn-gold:hover{background:var(--gold-soft);transform:translateY(-1px);}
+.btn-outline{background:transparent;border:1.5px solid var(--sand);color:var(--muted);}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);}
+.btn-ghost{background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15);}
+.btn-ghost:hover{background:rgba(255,255,255,.18);}
+.btn-row{display:flex;gap:.65rem;justify-content:center;flex-wrap:wrap;margin-top:.9rem;}
+
+@media(max-width:480px){
+  .ltrs-grid{grid-template-columns:1fr 1fr;}
+  .qopts{grid-template-columns:1fr;}
+  .sv-title{font-size:1.3rem;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div style="display:flex;align-items:center;">
+    <span class="brand-ar" id="brand-ar">الإيمان</span>
+    <span class="brand-fr" id="brand-fr">Institut Al-Imân</span>
+  </div>
+  <button id="admin-btn" onclick="toggleAdmin()">⚙️ Admin</button>
+</div>
+
+<!-- ADMIN BAR -->
+<div id="admin-bar">
+  <span class="admin-note">⚙️ Mode administratrice — déverrouillez les séances après chaque live</span>
+  <button class="abtn unlock" onclick="unlockAll()">Tout déverrouiller</button>
+  <button class="abtn relock" onclick="lockAll()">Tout reverrouiller</button>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dash" class="page show">
+  <div id="dash-hero">
+    <div class="hero-badge" id="hero-badge">TRIMESTRE 1 · 12 SÉANCES</div>
+    <h1 id="hero-title">Mes Fondations Coraniques</h1>
+    <p id="hero-sub">Alphabet · Voyelles · Sourates essentielles</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-row"><span>Progression du trimestre</span><span id="dash-pct">0%</span></div>
+    <div class="prog-bg"><div id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="month-wrap" id="session-list"></div>
+</div>
+
+<!-- SESSION PAGE -->
+<div id="page-sess" class="page">
+  <div id="sess-page">
+    <button class="back" onclick="showDash()">← Tableau de bord</button>
+    <div id="sess-inner"></div>
+  </div>
+</div>
+
+<!-- Load content first, then engine -->
+<script src="contenu.js"></script>
+<script>
+// ── Apply CONFIG to DOM ──
+document.addEventListener('DOMContentLoaded', function(){
+  document.title = CONFIG.institutName + ' — ' + CONFIG.trimestre;
+  document.getElementById('brand-ar').textContent = CONFIG.institutArabic;
+  document.getElementById('brand-fr').textContent = CONFIG.institutName;
+  document.getElementById('hero-badge').textContent = CONFIG.trimestre.toUpperCase() + ' · ' + SESSIONS.length + ' SÉANCES';
+  document.getElementById('hero-title').textContent = CONFIG.titre;
+  document.getElementById('hero-sub').textContent = CONFIG.sousTitre;
+});
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let ST = {
+  unlocked: new Set([1]),
+  completed: new Set(),
+  admin: false,
+  curSession: null,
+  quiz: {idx:0, score:0, done:false},
+  fc: {idx:0, flipped:false},
+  zoomLinks: {}, // {sessionId: url}
+};
+
+(function loadState(){
+  try{
+    const s = JSON.parse(localStorage.getItem('aliman_v2')||'{}');
+    if(s.u) ST.unlocked = new Set(s.u);
+    if(s.c) ST.completed = new Set(s.c);
+    if(s.z) ST.zoomLinks = s.z;
+  }catch(e){}
+})();
+
+function save(){
+  try{ localStorage.setItem('aliman_v2', JSON.stringify({u:[...ST.unlocked],c:[...ST.completed],z:ST.zoomLinks})); }catch(e){}
+}
+
+// ══════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════
+function toggleAdmin(){
+  if(!ST.admin){
+    const pwd = prompt("Mot de passe administratrice :");
+    if(pwd !== CONFIG.adminPassword) return;
+  }
+  ST.admin = !ST.admin;
+  document.body.classList.toggle('admin', ST.admin);
+  document.getElementById('admin-btn').classList.toggle('on', ST.admin);
+  document.getElementById('admin-btn').textContent = ST.admin ? '🔓 Admin actif' : '⚙️ Mode Admin';
+  document.getElementById('admin-bar').classList.toggle('show', ST.admin);
+  buildDash();
+}
+function unlockAll(){ SESSIONS.forEach(s=>ST.unlocked.add(s.id)); save(); buildDash(); }
+function lockAll(){ ST.unlocked=new Set([1]); save(); buildDash(); }
+function doUnlock(id){ ST.unlocked.add(id); save(); buildDash(); }
+function saveZoom(id){
+  const input = document.getElementById('zoom-input-'+id);
+  if(!input) return;
+  const url = input.value.trim();
+  ST.zoomLinks[id] = url;
+  save();
+  // Refresh the zoom block in place
+  const block = document.getElementById('zoom-block-'+id);
+  if(!block) return;
+  block.className = 'zoom-block' + (url ? ' has-link' : '');
+  block.querySelector('.zoom-body').innerHTML = url
+    ? `<div class="zoom-label">Lien du live Zoom — Séance ${id}</div><a class="zoom-link-display" href="${url}" target="_blank">${url}</a>`
+    : `<div class="zoom-label">Lien du live Zoom — Séance ${id}</div><div class="zoom-no-link">Lien non encore renseigné</div>`;
+  // Update join button
+  let joinBtn = block.querySelector('.zoom-join-btn');
+  if(url && !joinBtn){
+    const a = document.createElement('a');
+    a.className='zoom-join-btn'; a.href=url; a.target='_blank'; a.textContent='🔗 Rejoindre';
+    block.insertBefore(a, block.querySelector('.zoom-edit-row'));
+  } else if(!url && joinBtn){ joinBtn.remove(); }
+  else if(url && joinBtn){ joinBtn.href=url; }
+  // Flash confirmation
+  const saveBtn = block.querySelector('.zoom-save-btn');
+  const orig = saveBtn.textContent;
+  saveBtn.textContent = '✅ Enregistré !';
+  setTimeout(()=>{ saveBtn.textContent=orig; }, 1800);
+}
+
+// ══════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════
+function buildDash(){
+  const total=SESSIONS.length, done=ST.completed.size;
+  const pct=Math.round(done/total*100);
+  document.getElementById('dash-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+
+  const list = document.getElementById('session-list');
+  list.innerHTML='';
+
+  let lastMonth=0;
+  const monthLabels = CONFIG.months;
+
+  SESSIONS.forEach(s=>{
+    if(s.month!==lastMonth){
+      if(lastMonth!==0){
+        const sep=document.createElement('div');sep.style.height='.5rem';list.appendChild(sep);
+      }
+      const mh=document.createElement('div');
+      mh.className='month-hd';
+      mh.innerHTML='<div class="month-dot"></div>'+monthLabels[s.month];
+      list.appendChild(mh);
+      lastMonth=s.month;
+    }
+
+    const unlocked=ST.unlocked.has(s.id);
+    const completed=ST.completed.has(s.id);
+    const locked=!unlocked;
+
+    const card=document.createElement('div');
+    card.className='scard '+(locked?'locked':completed?'done':'unlocked')+(s.celebration?' celebration':'');
+    if(unlocked) card.onclick=()=>openSess(s.id);
+
+    const snum=document.createElement('div');
+    snum.className='snum';
+    snum.textContent=completed?'✓':locked?'🔒':s.id;
+    card.appendChild(snum);
+
+    const body=document.createElement('div');
+    body.className='sbody';
+    body.innerHTML=`<div class="stitle">Séance ${s.id} — ${s.title}</div>
+      <div class="ssub">${s.obj}</div>
+      <div class="smeta">
+        <span class="chip">⏱ ${s.time}</span>
+        <span class="chip g">${s.level}</span>
+      </div>`;
+    card.appendChild(body);
+
+    if(locked){
+      const ov=document.createElement('div');
+      ov.className='unlock-overlay';
+      ov.innerHTML=`<button class="ubtn" onclick="event.stopPropagation();doUnlock(${s.id})">+ Débloquer</button>`;
+      card.appendChild(ov);
+    }
+    list.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════
+// SESSION VIEW
+// ══════════════════════════════════════════
+function openSess(id){
+  const s=SESSIONS.find(x=>x.id===id);
+  if(!s)return;
+  ST.curSession=s;
+  ST.quiz={idx:0,score:0,done:false};
+  ST.fc={idx:0,flipped:false};
+
+  document.getElementById('page-dash').classList.remove('show');
+  document.getElementById('page-sess').classList.add('show');
+  renderSess(s);
+  window.scrollTo(0,0);
+}
+
+function showDash(){
+  document.getElementById('page-sess').classList.remove('show');
+  document.getElementById('page-dash').classList.add('show');
+  buildDash();
+  window.scrollTo(0,0);
+}
+
+function renderSess(s){
+  const el=document.getElementById('sess-inner');
+  el.innerHTML='';
+
+  // HEADER
+  el.insertAdjacentHTML('beforeend',`
+    <div class="sv-hdr" data-ar="${s.ar}">
+      <div class="sv-week">SÉANCE ${s.id} · SEMAINE ${s.week} · MOIS ${s.month}</div>
+      <div class="sv-title">${s.title}</div>
+      <div class="sv-desc">${s.obj}</div>
+      <div class="sv-chips">
+        <span class="sv-chip">⏱ ${s.time}</span>
+        <span class="sv-chip g">🎯 ${s.level}</span>
+      </div>
+    </div>`);
+
+  // HADITH
+  if(s.hadith) el.insertAdjacentHTML('beforeend',`
+    <div class="hadith">
+      <div class="had-ar">${s.hadith.a}</div>
+      <div class="had-fr">${s.hadith.f}</div>
+      <div class="had-src">— ${s.hadith.s}</div>
+    </div>`);
+
+  // ZOOM BLOCK
+  const zlink = ST.zoomLinks[s.id] || '';
+  const zlinkHtml = zlink
+    ? '<a class="zoom-link-display" href="'+zlink+'" target="_blank">'+zlink+'</a>'
+    : '<div class="zoom-no-link">Lien non encore renseigné</div>';
+  const zjoinHtml = zlink
+    ? '<a class="zoom-join-btn" href="'+zlink+'" target="_blank">🔗 Rejoindre</a>'
+    : '';
+  el.insertAdjacentHTML('beforeend',
+    '<div class="zoom-block'+(zlink?' has-link':'')+'" id="zoom-block-'+s.id+'">'
+    +'<div class="zoom-icon">🎥</div>'
+    +'<div class="zoom-body">'
+    +'<div class="zoom-label">Lien du live Zoom — Séance '+s.id+'</div>'
+    +zlinkHtml
+    +'</div>'
+    +zjoinHtml
+    +'<div class="zoom-edit-row">'
+    +'<input class="zoom-input" id="zoom-input-'+s.id+'" type="url" placeholder="https://zoom.us/j/..." value="'+zlink+'">'
+    +'<button class="zoom-save-btn" onclick="saveZoom('+s.id+')">Enregistrer</button>'
+    +'</div>'
+    +'</div>');
+
+  if(s.celebration) el.insertAdjacentHTML('beforeend',
+    `<div class="celeb-banner">🎉 Séance spéciale — Célébration et remise de badge lors du live !</div>`);
+
+  // TABS
+  el.insertAdjacentHTML('beforeend',`
+    <div class="tabs">
+      <button class="tab on"  id="tab-d" onclick="switchTab('d')">📖 Découverte</button>
+      <button class="tab"     id="tab-f" onclick="switchTab('f')">🃏 Flashcards</button>
+      <button class="tab"     id="tab-t" onclick="switchTab('t')">✍️ Tracé</button>
+      <button class="tab"     id="tab-q" onclick="switchTab('q')">✨ Quiz</button>
+    </div>
+    <div class="tab-pane on"  id="pane-d"></div>
+    <div class="tab-pane"     id="pane-f"></div>
+    <div class="tab-pane"     id="pane-t"></div>
+    <div class="tab-pane"     id="pane-q"></div>`);
+
+  buildPaneD(s);
+  buildPaneF(s);
+  buildPaneT(s);
+  buildPaneQ(s);
+}
+
+function switchTab(id){
+  ['d','f','t','q'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('on',x===id);
+    document.getElementById('pane-'+x).classList.toggle('on',x===id);
+  });
+  if(id==='t') initCanvas();
+}
+
+// ── PANE D: Découverte ──
+function buildPaneD(s){
+  const p=document.getElementById('pane-d');
+
+  // Letters
+  let html=`<div class="cblock"><div class="cblock-title">📖 Les éléments du jour <span style="font-weight:400;font-size:.78rem;color:var(--muted);"> — clique pour les détails</span></div><div class="ltrs-grid">`;
+  s.letters.forEach((l,i)=>{
+    html+=`<div class="ltr-card" id="lc-${i}" onclick="toggleCard(${i})">
+      <span class="ltr-ar">${l.ar}</span>
+      <div class="ltr-name">${l.name}</div>
+      <div class="ltr-tr">${l.tr}</div>
+      <div class="ltr-tip">${l.tip}</div>
+      <button class="play-btn" onclick="event.stopPropagation();speak('${l.ar}')">🔊 Écouter</button>
+    </div>`;
+  });
+  html+=`</div></div>`;
+  p.innerHTML=html;
+
+  // Modules
+  let mhtml=`<div class="cblock"><div class="cblock-title">📚 Modules de révision sur la plateforme</div><div class="mod-list">`;
+  s.modules.forEach(m=>{
+    mhtml+=`<div class="mod-item"><div class="mod-ico">${m.i}</div><div><div class="mod-title">${m.t}</div><div class="mod-sub">${m.s}</div></div></div>`;
+  });
+  mhtml+=`</div></div>`;
+  p.insertAdjacentHTML('beforeend',mhtml);
+}
+
+function toggleCard(i){
+  const el=document.getElementById('lc-'+i);
+  if(el) el.classList.toggle('open');
+}
+
+// ── PANE F: Flashcards ──
+function buildPaneF(s){
+  const p=document.getElementById('pane-f');
+  const l=s.letters[0];
+  p.innerHTML=`<div class="cblock fc-area">
+    <div class="cblock-title">🃏 Flashcards <span style="font-weight:400;font-size:.78rem;color:var(--muted);">— clique la carte pour retourner</span></div>
+    <div class="fc-wrap" onclick="flipFC()">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-face fc-front">
+          <div class="fc-ar" id="fc-ar">${l.ar}</div>
+          <div class="fc-hint">Clique pour révéler</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-name" id="fc-name">${l.name}</div>
+          <div class="fc-info" id="fc-info">${l.tr}<br><small>${l.tip}</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="fc-nbtn" onclick="prevFC()">←</button>
+      <span class="fc-ct" id="fc-ct">1 / ${s.letters.length}</span>
+      <button class="fc-nbtn" onclick="nextFC()">→</button>
+    </div>
+    <div class="fc-done-msg" id="fc-done">🎉 Toutes les cartes vues ! Tu peux recommencer ou passer au tracé.</div>
+  </div>`;
+}
+
+function flipFC(){
+  ST.fc.flipped=!ST.fc.flipped;
+  const el=document.getElementById('fc-inner');
+  if(el) el.classList.toggle('flipped',ST.fc.flipped);
+}
+function nextFC(){
+  const s=ST.curSession;
+  if(!s) return;
+  if(ST.fc.idx<s.letters.length-1){ ST.fc.idx++; updateFC(); }
+  else{ const d=document.getElementById('fc-done'); if(d)d.classList.add('show'); }
+}
+function prevFC(){
+  if(ST.fc.idx>0){ ST.fc.idx--; updateFC(); }
+}
+function updateFC(){
+  const l=ST.curSession.letters[ST.fc.idx];
+  document.getElementById('fc-ar').textContent=l.ar;
+  document.getElementById('fc-name').textContent=l.name;
+  document.getElementById('fc-info').innerHTML=l.tr+'<br><small>'+l.tip+'</small>';
+  document.getElementById('fc-ct').textContent=(ST.fc.idx+1)+' / '+ST.curSession.letters.length;
+  const inner=document.getElementById('fc-inner');
+  if(inner) inner.classList.remove('flipped');
+  ST.fc.flipped=false;
+  const d=document.getElementById('fc-done'); if(d)d.classList.remove('show');
+}
+
+// ── PANE T: Tracé ──
+function buildPaneT(s){
+  const p=document.getElementById('pane-t');
+  const btns=s.trace.slice(0,8).map((l,i)=>
+    `<button class="tsel${i===0?' on':''}" onclick="selTrace(this,'${l}')">${l}</button>`
+  ).join('');
+  p.innerHTML=`<div class="cblock">
+    <div class="cblock-title">✍️ Entraîne-toi à tracer <span style="font-weight:400;font-size:.78rem;color:var(--muted);">— dessine dans le cadre</span></div>
+    <div class="trace-sel">${btns}</div>
+    <div class="canvas-wrap">
+      <div id="ghost">${s.trace[0]}</div>
+      <canvas id="trace-cv"></canvas>
+    </div>
+    <div class="trace-btns">
+      <button class="tbtn clear" onclick="clearTrace()">🗑 Effacer</button>
+      <button class="tbtn bravo" onclick="bravoTrace()">✅ Bravo !</button>
+    </div>
+    <div id="trace-ok">ما شاء الله · Chaque tracé te rapproche du Coran. Continue ! 🌿</div>
+  </div>`;
+}
+
+let drawing=false,lx=0,ly=0,tctx=null;
+function initCanvas(){
+  const cv=document.getElementById('trace-cv');
+  if(!cv||cv._init) return;
+  cv._init=true;
+  const wrap=cv.parentElement;
+  cv.width=wrap.clientWidth||320;
+  cv.height=wrap.clientHeight||185;
+  tctx=cv.getContext('2d');
+  tctx.strokeStyle='#17100a';
+  tctx.lineWidth=3.5;
+  tctx.lineCap='round';
+  tctx.lineJoin='round';
+
+  function pos(e){
+    const r=cv.getBoundingClientRect();
+    const sx=cv.width/r.width, sy=cv.height/r.height;
+    if(e.touches) return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+    return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};
+  }
+  cv.addEventListener('mousedown',e=>{drawing=true;const p=pos(e);lx=p.x;ly=p.y;});
+  cv.addEventListener('mousemove',e=>{
+    if(!drawing||!tctx)return;
+    const p=pos(e);
+    tctx.beginPath();tctx.moveTo(lx,ly);tctx.lineTo(p.x,p.y);tctx.stroke();
+    lx=p.x;ly=p.y;
+  });
+  cv.addEventListener('mouseup',()=>drawing=false);
+  cv.addEventListener('mouseleave',()=>drawing=false);
+  cv.addEventListener('touchstart',e=>{e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;},{passive:false});
+  cv.addEventListener('touchmove',e=>{
+    e.preventDefault();if(!drawing||!tctx)return;
+    const p=pos(e);tctx.beginPath();tctx.moveTo(lx,ly);tctx.lineTo(p.x,p.y);tctx.stroke();
+    lx=p.x;ly=p.y;
+  },{passive:false});
+  cv.addEventListener('touchend',()=>drawing=false);
+}
+function selTrace(btn,letter){
+  document.querySelectorAll('.tsel').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const g=document.getElementById('ghost');if(g)g.textContent=letter;
+  clearTrace();
+}
+function clearTrace(){
+  const cv=document.getElementById('trace-cv');
+  if(tctx&&cv) tctx.clearRect(0,0,cv.width,cv.height);
+  const ok=document.getElementById('trace-ok');if(ok)ok.style.display='none';
+}
+function bravoTrace(){
+  const ok=document.getElementById('trace-ok');if(ok)ok.style.display='block';
+}
+
+// ── PANE Q: Quiz ──
+function buildPaneQ(s){
+  renderQ(s);
+}
+function renderQ(s){
+  const p=document.getElementById('pane-q');
+  if(!p)return;
+
+  if(ST.quiz.done){ showCompletion(s); return; }
+
+  const q=s.quiz[ST.quiz.idx];
+  const total=s.quiz.length;
+  const opts=q.opts.map((o,i)=>
+    `<button class="qopt" id="qopt-${i}" onclick="answerQ(${i})">${o}</button>`
+  ).join('');
+
+  p.innerHTML=`<div class="cblock">
+    <div class="cblock-title">✨ Quiz — Séance ${s.id} &nbsp;<span style="font-weight:400;font-size:.78rem;color:var(--muted);">Score : ${ST.quiz.score} / ${total}</span></div>
+    <div class="qcard">
+      <div class="qnum">QUESTION ${ST.quiz.idx+1} / ${total}</div>
+      <div class="qtxt">${q.q}</div>
+      ${q.ar?`<div class="q-ar">${q.ar}</div>`:''}
+      <div class="qopts">${opts}</div>
+      <div class="qfb" id="qfb"></div>
+    </div>
+    <div id="quiz-next" style="display:none;text-align:center;margin-top:.5rem;">
+      <button class="btn btn-gold" onclick="nextQ()">
+        ${ST.quiz.idx<total-1?'Question suivante →':'Voir mon résultat →'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function answerQ(chosen){
+  const s=ST.curSession;
+  const q=s.quiz[ST.quiz.idx];
+  if(document.getElementById('qopt-0').disabled) return;
+
+  document.querySelectorAll('.qopt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a) b.classList.add('correct');
+  });
+
+  const fb=document.getElementById('qfb');
+  if(chosen===q.a){
+    ST.quiz.score++;
+    document.getElementById('qopt-'+chosen).classList.add('correct');
+    fb.className='qfb ok';
+    fb.textContent='✅ Excellent ! C\'est bien : '+q.opts[q.a];
+  } else {
+    document.getElementById('qopt-'+chosen).classList.add('wrong');
+    fb.className='qfb ko';
+    fb.textContent='❌ Pas tout à fait... La bonne réponse était : '+q.opts[q.a];
+  }
+  document.getElementById('quiz-next').style.display='block';
+  // update next button label
+  const nb=document.querySelector('#quiz-next button');
+  if(nb) nb.textContent = ST.quiz.idx<s.quiz.length-1 ? 'Question suivante →' : 'Voir mon résultat →';
+}
+
+function nextQ(){
+  const s=ST.curSession;
+  if(ST.quiz.idx<s.quiz.length-1){
+    ST.quiz.idx++;
+    renderQ(s);
+  } else {
+    ST.quiz.done=true;
+    showCompletion(s);
+  }
+}
+
+function showCompletion(s){
+  const p=document.getElementById('pane-q');
+  if(!p)return;
+  const pct=Math.round(ST.quiz.score/s.quiz.length*100);
+  const chips=s.letters.slice(0,6).map(l=>`<div class="m-chip">${l.ar}</div>`).join('');
+  p.innerHTML=`<div class="compl-wrap">
+    <div style="font-size:2rem;margin-bottom:.4rem;">🌙</div>
+    <h3>Séance ${s.id} terminée !</h3>
+    <div class="compl-score">${ST.quiz.score}/${s.quiz.length}</div>
+    <div class="compl-lbl">${pct}% de réussite</div>
+    <p class="compl-p">الحمد لله — Alhamdulillah. Tu progresses pas à pas, avec douceur et régularité. 🌿</p>
+    <div class="mastered">${chips}</div>
+    <div class="next-info">
+      📅 Prochaine séance : ${s.id<12?`Séance ${s.id+1} — `+(SESSIONS[s.id]?SESSIONS[s.id].title:''):'Félicitations ! Trimestre 1 terminé 🏆'}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="markDone(${s.id});showDash()">← Tableau de bord</button>
+      ${s.id<12&&ST.unlocked.has(s.id+1)?`<button class="btn btn-gold" onclick="markDone(${s.id});openSess(${s.id+1})">Séance ${s.id+1} →</button>`:''}
+    </div>
+  </div>`;
+  markDone(s.id);
+}
+
+function markDone(id){
+  ST.completed.add(id);
+  save();
+}
+
+// AUDIO
+function speak(text){
+  if(!window.speechSynthesis) return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA'; u.rate=0.6;
+  speechSynthesis.speak(u);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+buildDash();
+
+</script>
+</body>
+</html>
